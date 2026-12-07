@@ -1,6 +1,6 @@
 # עלווה
 
-portfolio/ → alva.segalautomations.cloud
-sales/ → alva-sales.segalautomations.cloud
+portfolio/ → alva.segalautomations.com
+sales/ → alva-sales.segalautomations.com
 
-השרת מושך שינויים מכאן אוטומטית כל דקה.
+מוגש מ-Cloudflare Pages (פרויקטים alva ו-alva-sales). כל שמירה ב-main עולה לאתר תוך כדקה.

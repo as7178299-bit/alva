@@ -2,8 +2,8 @@
 
     python3 tools/build.py            # builds portfolio/ and sales/
 
-src/portfolio.dc.html -> portfolio/   (alva.segalautomations.cloud)
-src/sales.dc.html     -> sales/       (alva-sales.segalautomations.cloud)
+src/portfolio.dc.html -> portfolio/   (alva.segalautomations.com)
+src/sales.dc.html     -> sales/       (alva-sales.segalautomations.com)
 
 Images referenced as /_blob/<id> are mapped through tools/blobmap.json to
 tools/assets/img/<name>.webp. A new image needs an entry there.
@@ -13,8 +13,8 @@ import json, os, re, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(ROOT, 'tools', 'assets')
 BLOBS = json.load(open(os.path.join(ROOT, 'tools', 'blobmap.json')))
-SITES = {'portfolio': ('src/portfolio.dc.html', 'alva.segalautomations.cloud'),
-         'sales': ('src/sales.dc.html', 'alva-sales.segalautomations.cloud')}
+SITES = {'portfolio': ('src/portfolio.dc.html', 'alva.segalautomations.com'),
+         'sales': ('src/sales.dc.html', 'alva-sales.segalautomations.com')}
 TITLE = 'עלווה – כפר נופש בטבע'
 DESC = 'עלווה – כפר נופש בגליל העליון: 18 יחידות אירוח בין העצים, מפלים, שבילי פריחה ובריכה. בדקו מחיר לתאריכים.'
 
@@ -34,7 +34,7 @@ def build(name, src_rel, host):
     helmet = re.search(r'<helmet>(.*?)</helmet>', src, re.S).group(1)
     body = re.search(r'</helmet>(.*?)</x-dc>', src, re.S).group(1)
     script = re.search(r'<script type="text/x-dc"[^>]*>(.*?)</script>', src, re.S).group(1)
-    for f in ['favicon.ico', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og.jpg', 'runtime.js', 'morphdom.min.js']:
+    for f in ['favicon.ico', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og.jpg', 'runtime.js', 'morphdom.min.js', '_headers']:
         shutil.copy(f'{A}/{f}', f'{out}/{f}')
     open(out + '/page.js', 'w', encoding='utf-8').write(script.strip() + '\nmountPage(Component);\n')
     hero = BLOBS.get('4870b714d52861fac08da6127cebeb10')
