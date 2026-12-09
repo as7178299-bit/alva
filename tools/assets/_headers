@@ -5,3 +5,9 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000
+
+# קוד: בדיקה מול השרת בכל טעינה, כדי שגרסה חדשה תגיע מיד
+/page.js
+  Cache-Control: no-cache
+/runtime.js
+  Cache-Control: no-cache
