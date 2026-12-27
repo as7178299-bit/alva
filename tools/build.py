@@ -36,6 +36,9 @@ def build(name, src_rel, host):
     script = re.search(r'<script type="text/x-dc"[^>]*>(.*?)</script>', src, re.S).group(1)
     for f in ['favicon.ico', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png', 'og.jpg', 'runtime.js', 'morphdom.min.js', '_headers']:
         shutil.copy(f'{A}/{f}', f'{out}/{f}')
+    if name == 'portfolio':  # password-protected test area at /test/ (tools/assets/test_worker.js)
+        shutil.copy(f'{A}/test_worker.js', f'{out}/_worker.js')
+        json.dump({'version': 1, 'include': ['/test/*'], 'exclude': []}, open(out + '/_routes.json', 'w'))
     open(out + '/page.js', 'w', encoding='utf-8').write(script.strip() + '\nmountPage(Component);\n')
     hero = BLOBS.get('4870b714d52861fac08da6127cebeb10')
     preload = f'<link rel="preload" as="image" href="img/{hero}">\n' if hero else ''
