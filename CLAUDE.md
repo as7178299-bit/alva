@@ -8,10 +8,12 @@
 ## Making a change
 1. Edit the source in `src/` (for the portfolio, keep the Design artifact in sync: publish the same file to it).
 2. Run `python3 tools/build.py` — rebuilds `portfolio/` and `sales/`.
-3. Commit and push to a working branch, never straight to `main`. The user's internet filter
-   blocks new links, so do not rely on Cloudflare preview links. Run `python3 tools/preview.py` and send the
-   user, in the chat, the `preview/*.html` file of each changed site plus desktop and phone screenshots.
-   Tell the user to download the HTML file and open it in a browser: the app's side pane does not run it properly.
+3. Commit and push to a working branch, never straight to `main`. When both Cloudflare builds finish, send the
+   user the test links on the live domain (their internet filter blocks `pages.dev` and new subdomains):
+   `https://alva.segalautomations.com/test/portfolio~<alias>/` and `.../test/sales~<alias>/`, where `<alias>` is
+   the branch name in lowercase, every other character as `-`, cut to 28 characters. The user has the password;
+   only its hash is in `tools/assets/test_worker.js`. Never put the password in the repo.
+   Add screenshots. Fallback: `python3 tools/preview.py` makes one HTML file per site to download and open in a browser.
 4. Merge to `main` only after the user explicitly approves. That publishes the live sites: project `alva`
    serves `portfolio/`, project `alva-sales` serves `sales/`. No manual upload.
    Security headers: `tools/assets/_headers`.
