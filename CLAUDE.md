@@ -14,3 +14,7 @@
 A change asked for "both" versions must be made in both `src/` files.
 New images: upload to the artifact, add `<blob id>: <name>.webp` to `tools/blobmap.json`
 and the file to `tools/assets/img/`.
+
+## שפה ותקשורת
+- לענות למשתמש תמיד בעברית.
+- כשמופיע מונח טכני באנגלית, להסביר אותו בעברית בשורה אחת.
