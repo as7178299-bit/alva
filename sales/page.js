@@ -135,6 +135,15 @@ const total = lodging + bf;
 const err = s.formErr || {}; const done = s.formDone || null;
 const d0 = new Date(); const today = [d0.getFullYear(), String(d0.getMonth() + 1).padStart(2, '0'), String(d0.getDate()).padStart(2, '0')].join('-');
 const stayText = u.name + ', ' + (nights === 1 ? 'לילה אחד' : nights === 2 ? 'שני לילות' : nights + ' לילות') + ', ' + (guests === 1 ? 'אורח אחד' : guests === 2 ? 'שני אורחים' : guests + ' אורחים') + (weekend ? ', סוף שבוע או חג' : '') + (breakfast ? ', כולל ארוחת בוקר' : '');
+// demo calendar: Thursday and Friday nights are taken every other week, shifted between units
+const DAY = 864e5; const toDay = (iso) => Math.round(Date.parse(iso + 'T00:00:00Z') / DAY); const isoOf = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+const longDate = (n, year) => new Date(n * DAY).toLocaleDateString('he-IL', Object.assign({ weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }, year ? { year: 'numeric' } : {}));
+const taken = (n) => { const wd = (n + 4) % 7; return (wd === 4 || wd === 5) && (Math.floor((n + 4) / 7) + U.indexOf(u)) % 2 === 0; };
+const freeFrom = (n) => { for (let k = 0; k < nights; k++) if (taken(n + k)) return false; return true; };
+const doneDay = done ? toDay(done.iso) : 0; const isFree = !!done && freeFrom(doneDay);
+const nearDays = []; if (done && !isFree) for (let k = 1; k <= 28 && nearDays.length < 3; k++) [doneDay - k, doneDay + k].forEach((n) => { if (nearDays.length < 3 && n >= toDay(today) && (n + 4) % 7 !== 6 && freeFrom(n)) nearDays.push(n); });
+nearDays.sort((a, b) => a - b);
+const focusDone = () => setTimeout(() => { const p = document.querySelector('.form-done'); if (p) p.focus(); }, 60);
 const openIdx = s.open ?? -1;
 const rev = (s.rev || 0) % 5;
 const R = [
@@ -160,7 +169,10 @@ phoneErr: err.phone || '', phoneCls: err.phone ? 'fld fld-bad' : 'fld',
 arriveErr: err.arrive || '', arriveCls: err.arrive ? 'fld fld-bad' : 'fld',
 today: today,
 stayText: stayText,
-doneName: done ? done.name : '', donePhone: done ? done.phone : '', doneDate: done ? done.date : '',
+doneName: done ? done.name : '', donePhone: done ? done.phone : '', doneDate: done ? longDate(doneDay, true) : '', doneLeave: done ? longDate(doneDay + nights, true) : '',
+isFree: isFree, isBusy: !!done && !isFree,
+busyText: nearDays.length ? u.name + ' תפוסה בתאריכים האלה. אלה התאריכים הקרובים שפנויים ל' + (nights === 1 ? 'לילה אחד' : nights === 2 ? 'שני לילות' : '־' + nights + ' לילות') + ':' : 'אין בקרוב ' + nights + ' לילות פנויים ברצף. ניתן לבחור במחשבון פחות לילות או יחידה אחרת.',
+near: nearDays.map((n) => ({ label: longDate(n), pick: () => { this.setState({ formDone: Object.assign({}, done, { iso: isoOf(n) }) }); focusDone(); } })),
 sendForm: (e) => {
 e.preventDefault();
 const form = e.currentTarget.form; const val = (n) => form.elements[n].value.trim(); const bad = {};
@@ -176,10 +188,13 @@ else if (day.getDay() === 6) bad.arrive = 'אין קבלת אורחים בשבת
 const first = ['fullname', 'phone', 'arrive'].find((k) => bad[k]);
 if (first) { this.setState({ formErr: bad }); form.elements[first].focus(); return; }
 const cut = tel.length === 10 ? 3 : 2;
-this.setState({ formErr: {}, formDone: { name: name, phone: tel.slice(0, cut) + '-' + tel.slice(cut), date: day.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) } });
-setTimeout(() => { const p = document.querySelector('.form-done'); if (p) p.focus(); }, 60);
+this.setState({ formErr: {}, formDone: { name: name, phone: tel.slice(0, cut) + '-' + tel.slice(cut), iso: date } });
+focusDone();
 },
-resetForm: () => { this.setState({ formDone: null, formErr: {} }); setTimeout(() => { const i = document.querySelector('#contact input'); if (i) i.focus(); }, 60); },
+editForm: () => {
+this.setState({ formDone: null, formErr: {} });
+setTimeout(() => { const form = document.querySelector('#contact form'); if (!form) return; form.elements.fullname.value = done.name; form.elements.phone.value = done.phone; form.elements.arrive.focus(); }, 60);
+},
 tracCls,
 swingClass: (s.push || 0) === 0 ? '' : ((s.push % 2) ? 'swing-a' : 'swing-b'),
 swingKey: 'sw' + (s.push || 0),
