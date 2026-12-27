@@ -8,8 +8,9 @@
 ## Making a change
 1. Edit the source in `src/` (for the portfolio, keep the Design artifact in sync: publish the same file to it).
 2. Run `python3 tools/build.py` — rebuilds `portfolio/` and `sales/`.
-3. Commit and push to a working branch, never straight to `main`. Cloudflare Pages builds a preview of each
-   site for every branch push; send the user both preview links.
+3. Commit and push to a working branch, never straight to `main`. The user's internet filter
+   blocks new links, so do not rely on Cloudflare preview links. Run `python3 tools/preview.py` and send the
+   user, in the chat, the `preview/*.html` file of each changed site plus desktop and phone screenshots.
 4. Merge to `main` only after the user explicitly approves. That publishes the live sites: project `alva`
    serves `portfolio/`, project `alva-sales` serves `sales/`. No manual upload.
    Security headers: `tools/assets/_headers`.
