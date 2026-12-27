@@ -61,7 +61,11 @@
     var next = document.createElement('div'); next.id = this.root.id; next.innerHTML = out.join('');
     morphdom(this.root, next, {
       getNodeKey: function (el) { return el.getAttribute ? (el.getAttribute('key') || el.id) : null; },
-      onBeforeElUpdated: function (from, to) { return !from.isEqualNode(to); }
+      onBeforeElUpdated: function (from, to) {
+        // keep what the visitor typed, even if an extension or autofill touched the field's attributes
+        if (from.tagName === 'INPUT' && !to.hasAttribute('value')) to.value = from.value;
+        return !from.isEqualNode(to);
+      }
     });
     var self = this;
     var els = this.root.querySelectorAll('[data-on-click],[data-on-mousemove],[data-on-mouseenter],[data-on-mouseleave]');

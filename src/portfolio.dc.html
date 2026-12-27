@@ -297,13 +297,25 @@ button{font:inherit}
 @media (max-width: 760px){ .dtrk{width:48px;height:36px;margin:-30px 0 0 -24px} .droad{display:none} }
 
 /* מיקוד מקלדת שנראה גם על תמונה */
+.fld-err{color:#a3241b;font-size:14px;font-weight:700;line-height:1.4}
+.fld-bad input{border-color:#a3241b !important;box-shadow:0 0 0 1px #a3241b}
+.form-done:focus,.form-done:focus-visible{outline:none;box-shadow:none}
+.float-cta{transition:opacity .25s,visibility .25s}
+.float-cta.is-off{opacity:0 !important;visibility:hidden;animation:none}
+.done-tick{stroke-dasharray:1;animation:doneTick .6s .15s ease-out both}
+@keyframes doneTick{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){.done-tick{animation:none}}
+.done-list{max-width:460px;margin:0 auto 24px;text-align:right;font-size:16px}
+.done-list div{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid #d5e4cf}
+.done-list dt{flex:0 0 64px;color:#3c5240}
+.done-list dd{margin:0;font-weight:700;color:#143a22}
 :focus-visible{outline:3px solid #f5c35c;outline-offset:3px;box-shadow:0 0 0 6px rgba(20,58,34,.55)}
 </style>
 </helmet>
 <div style="width: 100%; font-family: 'Heebo', system-ui, sans-serif; color: #1c2b1f; background: #f4f1e6;">
 <div class="progress" aria-hidden="true"></div>
 
-<a href="#booking" class="btn float-cta" style="position: fixed; bottom: 24px; left: 24px; z-index: 40; background: #e8b04b; color: #1c2b1f; text-decoration: none; font-weight: 800; padding: 14px 24px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center; gap: 10px;">
+<a href="#booking" class="btn float-cta {{floatCls}}" style="position: fixed; bottom: 24px; left: 24px; z-index: 40; background: #e8b04b; color: #1c2b1f; text-decoration: none; font-weight: 800; padding: 14px 24px; border-radius: 999px; min-height: 52px; display: inline-flex; align-items: center; gap: 10px;">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
 חשבו מחיר לחופשה
 </a>
@@ -731,13 +743,32 @@ button{font:inherit}
 <div class="hills top" aria-hidden="true" style="color: #f4f1e6;"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path fill="currentColor" opacity=".45" d="M0 44C220 8 430 66 720 34S1190 4 1440 40V80H0Z"></path><path fill="currentColor" d="M0 64C300 36 520 84 860 56S1250 38 1440 62V80H0Z"></path></svg></div>
 <div class="reveal" style="position: relative; max-width: 880px; margin: 0 auto; background: rgba(255,253,243,.96); border-radius: 32px; padding: 48px 6%; text-align: center;">
 <h2 class="sec-title" style="margin: 0 0 12px; font-family: 'Frank Ruhl Libre', serif; font-size: 46px; font-weight: 900; color: #143a22;">מוכנים לחופשה ירוקה?</h2>
+<sc-if value="{{formOpen}}" hint-placeholder-val="{{true}}">
 <p style="margin: 0 0 30px; font-size: 18px; color: #3c5240;">השאירו פרטים, ונחזור אליכם תוך שעה עם תאריכים פנויים והצעה מותאמת.</p>
-<form style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; text-align: right;">
-<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px;">שם מלא<input type="text" style="min-height: 48px; border: 1.5px solid #9cc7a4; border-radius: 14px; padding: 0 14px; font: inherit; background: #fff;"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px;">טלפון<input type="tel" style="min-height: 48px; border: 1.5px solid #9cc7a4; border-radius: 14px; padding: 0 14px; font: inherit; background: #fff;"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px;">תאריך הגעה<input type="date" style="min-height: 48px; border: 1.5px solid #9cc7a4; border-radius: 14px; padding: 0 14px; font: inherit; background: #fff;"></label>
-<button type="button" class="btn" style="align-self: end; min-height: 48px; border: 0; border-radius: 14px; background: #1f4d2b; color: #fffdf3; font-weight: 700; font-size: 17px; cursor: pointer;">בדיקת זמינות</button>
+<p style="margin: 0 0 24px; padding: 14px 20px; border-radius: 16px; background: #e9f3d8; color: #143a22; font-size: 16px; line-height: 1.6;"><strong>{{stayText}}</strong><br>סה״כ {{totalText}} ₪ <a href="#booking" style="color: #1f4d2b; font-weight: 700; margin-right: 8px;">שינוי הבחירה</a></p>
+<form autocomplete="on" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; align-items: start; text-align: right;">
+<label class="{{fullnameCls}}" style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px;">שם מלא<input name="fullname" type="text" autocomplete="name" style="min-height: 48px; border: 1.5px solid #9cc7a4; border-radius: 14px; padding: 0 14px; font: inherit; background: #fff;"><sc-if value="{{fullnameErr}}" hint-placeholder-val="{{false}}"><span class="fld-err" role="alert">{{fullnameErr}}</span></sc-if></label>
+<label class="{{phoneCls}}" style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px;">טלפון<input name="phone" type="tel" autocomplete="tel" dir="ltr" style="min-height: 48px; border: 1.5px solid #9cc7a4; border-radius: 14px; padding: 0 14px; font: inherit; background: #fff; text-align: right;"><sc-if value="{{phoneErr}}" hint-placeholder-val="{{false}}"><span class="fld-err" role="alert">{{phoneErr}}</span></sc-if></label>
+<label class="{{arriveCls}}" style="display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px;">תאריך הגעה<input name="arrive" type="date" min="{{today}}" style="min-height: 48px; border: 1.5px solid #9cc7a4; border-radius: 14px; padding: 0 14px; font: inherit; background: #fff;"><sc-if value="{{arriveErr}}" hint-placeholder-val="{{false}}"><span class="fld-err" role="alert">{{arriveErr}}</span></sc-if></label>
+<button type="submit" class="btn" onClick="{{sendForm}}" style="grid-column: 1 / -1; min-height: 52px; border: 0; border-radius: 14px; background: #1f4d2b; color: #fffdf3; font-weight: 700; font-size: 17px; cursor: pointer;">בדיקת זמינות</button>
 </form>
+<p style="margin: 14px 0 0; font-size: 14px; color: #3c5240;">אתר הדגמה: הפרטים לא נשלחים ולא נשמרים.</p>
+</sc-if>
+<sc-if value="{{formDone}}" hint-placeholder-val="{{false}}">
+<div class="form-done" tabindex="-1" role="status">
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="#1f4d2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#e9f3d8"></circle><path class="done-tick" pathLength="1" d="M20 33l8.5 8.5L45 25"></path></svg>
+<h3 style="margin: 14px 0 6px; font-family: 'Frank Ruhl Libre', serif; font-size: 30px; font-weight: 900; color: #143a22;">כך נראה אישור הבקשה</h3>
+<p style="margin: 0 0 20px; font-size: 16px; color: #3c5240;">זהו אתר הדגמה, ולכן הפרטים לא נשלחו ולא נשמרו.</p>
+<dl class="done-list">
+<div><dt>שם</dt><dd>{{doneName}}</dd></div>
+<div><dt>טלפון</dt><dd><bdi dir="ltr">{{donePhone}}</bdi></dd></div>
+<div><dt>הגעה</dt><dd>{{doneDate}}</dd></div>
+<div><dt>אירוח</dt><dd>{{stayText}}</dd></div>
+<div><dt>סה״כ</dt><dd>{{totalText}} ₪</dd></div>
+</dl>
+<button type="button" class="btn" onClick="{{resetForm}}" style="min-height: 48px; padding: 10px 26px; border: 2px solid #1f4d2b; border-radius: 14px; background: transparent; color: #1f4d2b; font-weight: 700; font-size: 16px; cursor: pointer;">בקשה חדשה</button>
+</div>
+</sc-if>
 </div>
 </section>
 
@@ -755,7 +786,10 @@ button{font:inherit}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":9800}}'>
 class Component extends DCLogic {
-componentDidMount() { this.revTimer = setInterval(() => { if (!this.revHover) { const st = this.state || {}; this.setState({ rev: ((st.rev || 0) + 1) % 5 }); } }, 6000);
+componentDidMount() {
+// the floating button steps aside while the form is on screen, so it never covers a field
+const formEl = document.querySelector('#contact');
+if (formEl && window.IntersectionObserver) { this.formSeen = new IntersectionObserver((en) => this.setState({ atForm: en[en.length - 1].isIntersecting }), { rootMargin: '0px 0px -25% 0px' }); this.formSeen.observe(formEl); } this.revTimer = setInterval(() => { if (!this.revHover) { const st = this.state || {}; this.setState({ rev: ((st.rev || 0) + 1) % 5 }); } }, 6000);
 this.panCss = document.createElement('style'); document.head.appendChild(this.panCss);
 this.trackPan = () => { this.panQ = false; const el = document.querySelector('.dpan'); if (!el) return; const r = el.getBoundingClientRect(); const vh = window.innerHeight || document.documentElement.clientHeight || 800;
 let p = (vh * 0.95 - r.top) / (vh * 0.6); p = Math.max(0, Math.min(1, p)); const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
@@ -809,7 +843,7 @@ this.onScrollTrac = () => { if (this.panQ) return; this.panQ = true; requestAnim
 document.addEventListener('scroll', this.onScrollTrac, { passive: true, capture: true }); window.addEventListener('resize', this.onScrollTrac);
 this.tracHookT = setTimeout(() => { this.trackPan(); this.trackTrk(); }, 300); this.tracFallback = setInterval(() => { this.trackPan(); }, 1200);
 }
-componentWillUnmount() { this.stopSound(); clearInterval(this.revTimer); clearTimeout(this.tracHookT); clearInterval(this.tracFallback); document.removeEventListener('scroll', this.onScrollTrac, true); window.removeEventListener('resize', this.onScrollTrac); if (this.panCss) this.panCss.remove(); if (this.trkCss) this.trkCss.remove(); if (this.roadCss) this.roadCss.remove(); clearTimeout(this.trkStop); cancelAnimationFrame(this.trkRaf); }
+componentWillUnmount() { if (this.formSeen) this.formSeen.disconnect(); this.stopSound(); clearInterval(this.revTimer); clearTimeout(this.tracHookT); clearInterval(this.tracFallback); document.removeEventListener('scroll', this.onScrollTrac, true); window.removeEventListener('resize', this.onScrollTrac); if (this.panCss) this.panCss.remove(); if (this.trkCss) this.trkCss.remove(); if (this.roadCss) this.roadCss.remove(); clearTimeout(this.trkStop); cancelAnimationFrame(this.trkRaf); }
 noiseBuf(ctx, brown) {
 const len = ctx.sampleRate * 4; const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0); let last = 0;
 for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else { d[i] = w; } }
@@ -917,6 +951,9 @@ const rate = weekend ? u.wkend : u.week;
 const lodging = rate * nights;
 const bf = breakfast ? 95 * guests * nights : 0;
 const total = lodging + bf;
+const err = s.formErr || {}; const done = s.formDone || null;
+const d0 = new Date(); const today = [d0.getFullYear(), String(d0.getMonth() + 1).padStart(2, '0'), String(d0.getDate()).padStart(2, '0')].join('-');
+const stayText = u.name + ', ' + (nights === 1 ? 'לילה אחד' : nights === 2 ? 'שני לילות' : nights + ' לילות') + ', ' + (guests === 1 ? 'אורח אחד' : guests === 2 ? 'שני אורחים' : guests + ' אורחים') + (weekend ? ', סוף שבוע או חג' : '') + (breakfast ? ', כולל ארוחת בוקר' : '');
 const openIdx = s.open ?? -1;
 const rev = (s.rev || 0) % 5;
 const R = [
@@ -934,6 +971,34 @@ const F = [
 { q: 'מה מדיניות הביטול?', a: 'ביטול עד 14 יום לפני ההגעה — ללא עלות. בין 14 ל־7 ימים לפני ההגעה יחויבו 50%, ובשבוע האחרון התשלום מלא.' }
 ];
 return {
+floatCls: s.atForm ? 'is-off' : '',
+formOpen: !done,
+formDone: !!done,
+fullnameErr: err.fullname || '', fullnameCls: err.fullname ? 'fld fld-bad' : 'fld',
+phoneErr: err.phone || '', phoneCls: err.phone ? 'fld fld-bad' : 'fld',
+arriveErr: err.arrive || '', arriveCls: err.arrive ? 'fld fld-bad' : 'fld',
+today: today,
+stayText: stayText,
+doneName: done ? done.name : '', donePhone: done ? done.phone : '', doneDate: done ? done.date : '',
+sendForm: (e) => {
+e.preventDefault();
+const form = e.currentTarget.form; const val = (n) => form.elements[n].value.trim(); const bad = {};
+const name = val('fullname').replace(/\s+/g, ' '); const date = val('arrive');
+const tel = val('phone').replace(/[\s().\u2010-\u2015-]/g, '').replace(/^\+?9720?/, '0');
+if (name.length < 2) bad.fullname = 'נא למלא שם מלא';
+if (!tel) bad.phone = 'נא למלא מספר טלפון';
+else if (!/^0([57]\d{8}|[23489]\d{7})$/.test(tel)) bad.phone = 'המספר לא תקין. לדוגמה: 050\u2060-\u20601234567';
+const day = date ? new Date(date + 'T12:00:00') : null;
+if (!day || isNaN(day)) bad.arrive = 'נא לבחור תאריך הגעה';
+else if (date < today) bad.arrive = 'התאריך כבר עבר. נא לבחור תאריך אחר';
+else if (day.getDay() === 6) bad.arrive = 'אין קבלת אורחים בשבת. נא לבחור יום אחר';
+const first = ['fullname', 'phone', 'arrive'].find((k) => bad[k]);
+if (first) { this.setState({ formErr: bad }); form.elements[first].focus(); return; }
+const cut = tel.length === 10 ? 3 : 2;
+this.setState({ formErr: {}, formDone: { name: name, phone: tel.slice(0, cut) + '-' + tel.slice(cut), date: day.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) } });
+setTimeout(() => { const p = document.querySelector('.form-done'); if (p) p.focus(); }, 60);
+},
+resetForm: () => { this.setState({ formDone: null, formErr: {} }); setTimeout(() => { const i = document.querySelector('#contact input'); if (i) i.focus(); }, 60); },
 tracCls,
 swingClass: (s.push || 0) === 0 ? '' : ((s.push % 2) ? 'swing-a' : 'swing-b'),
 swingKey: 'sw' + (s.push || 0),

@@ -1,5 +1,8 @@
 class Component extends DCLogic {
-componentDidMount() { this.revTimer = setInterval(() => { if (!this.revHover) { const st = this.state || {}; this.setState({ rev: ((st.rev || 0) + 1) % 5 }); } }, 6000);
+componentDidMount() {
+// the floating button steps aside while the form is on screen, so it never covers a field
+const formEl = document.querySelector('#contact');
+if (formEl && window.IntersectionObserver) { this.formSeen = new IntersectionObserver((en) => this.setState({ atForm: en[en.length - 1].isIntersecting }), { rootMargin: '0px 0px -25% 0px' }); this.formSeen.observe(formEl); } this.revTimer = setInterval(() => { if (!this.revHover) { const st = this.state || {}; this.setState({ rev: ((st.rev || 0) + 1) % 5 }); } }, 6000);
 this.panCss = document.createElement('style'); document.head.appendChild(this.panCss);
 this.trackPan = () => { this.panQ = false; const el = document.querySelector('.dpan'); if (!el) return; const r = el.getBoundingClientRect(); const vh = window.innerHeight || document.documentElement.clientHeight || 800;
 let p = (vh * 0.95 - r.top) / (vh * 0.6); p = Math.max(0, Math.min(1, p)); const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
@@ -53,7 +56,7 @@ this.onScrollTrac = () => { if (this.panQ) return; this.panQ = true; requestAnim
 document.addEventListener('scroll', this.onScrollTrac, { passive: true, capture: true }); window.addEventListener('resize', this.onScrollTrac);
 this.tracHookT = setTimeout(() => { this.trackPan(); this.trackTrk(); }, 300); this.tracFallback = setInterval(() => { this.trackPan(); }, 1200);
 }
-componentWillUnmount() { this.stopSound(); clearInterval(this.revTimer); clearTimeout(this.tracHookT); clearInterval(this.tracFallback); document.removeEventListener('scroll', this.onScrollTrac, true); window.removeEventListener('resize', this.onScrollTrac); if (this.panCss) this.panCss.remove(); if (this.trkCss) this.trkCss.remove(); if (this.roadCss) this.roadCss.remove(); clearTimeout(this.trkStop); cancelAnimationFrame(this.trkRaf); }
+componentWillUnmount() { if (this.formSeen) this.formSeen.disconnect(); this.stopSound(); clearInterval(this.revTimer); clearTimeout(this.tracHookT); clearInterval(this.tracFallback); document.removeEventListener('scroll', this.onScrollTrac, true); window.removeEventListener('resize', this.onScrollTrac); if (this.panCss) this.panCss.remove(); if (this.trkCss) this.trkCss.remove(); if (this.roadCss) this.roadCss.remove(); clearTimeout(this.trkStop); cancelAnimationFrame(this.trkRaf); }
 noiseBuf(ctx, brown) {
 const len = ctx.sampleRate * 4; const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0); let last = 0;
 for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else { d[i] = w; } }
@@ -161,6 +164,9 @@ const rate = weekend ? u.wkend : u.week;
 const lodging = rate * nights;
 const bf = breakfast ? 95 * guests * nights : 0;
 const total = lodging + bf;
+const err = s.formErr || {}; const done = s.formDone || null;
+const d0 = new Date(); const today = [d0.getFullYear(), String(d0.getMonth() + 1).padStart(2, '0'), String(d0.getDate()).padStart(2, '0')].join('-');
+const stayText = u.name + ', ' + (nights === 1 ? 'לילה אחד' : nights === 2 ? 'שני לילות' : nights + ' לילות') + ', ' + (guests === 1 ? 'אורח אחד' : guests === 2 ? 'שני אורחים' : guests + ' אורחים') + (weekend ? ', סוף שבוע או חג' : '') + (breakfast ? ', כולל ארוחת בוקר' : '');
 const openIdx = s.open ?? -1;
 const rev = (s.rev || 0) % 5;
 const R = [
@@ -178,6 +184,34 @@ const F = [
 { q: 'מה מדיניות הביטול?', a: 'ביטול עד 14 יום לפני ההגעה — ללא עלות. בין 14 ל־7 ימים לפני ההגעה יחויבו 50%, ובשבוע האחרון התשלום מלא.' }
 ];
 return {
+floatCls: s.atForm ? 'is-off' : '',
+formOpen: !done,
+formDone: !!done,
+fullnameErr: err.fullname || '', fullnameCls: err.fullname ? 'fld fld-bad' : 'fld',
+phoneErr: err.phone || '', phoneCls: err.phone ? 'fld fld-bad' : 'fld',
+arriveErr: err.arrive || '', arriveCls: err.arrive ? 'fld fld-bad' : 'fld',
+today: today,
+stayText: stayText,
+doneName: done ? done.name : '', donePhone: done ? done.phone : '', doneDate: done ? done.date : '',
+sendForm: (e) => {
+e.preventDefault();
+const form = e.currentTarget.form; const val = (n) => form.elements[n].value.trim(); const bad = {};
+const name = val('fullname').replace(/\s+/g, ' '); const date = val('arrive');
+const tel = val('phone').replace(/[\s().\u2010-\u2015-]/g, '').replace(/^\+?9720?/, '0');
+if (name.length < 2) bad.fullname = 'נא למלא שם מלא';
+if (!tel) bad.phone = 'נא למלא מספר טלפון';
+else if (!/^0([57]\d{8}|[23489]\d{7})$/.test(tel)) bad.phone = 'המספר לא תקין. לדוגמה: 050\u2060-\u20601234567';
+const day = date ? new Date(date + 'T12:00:00') : null;
+if (!day || isNaN(day)) bad.arrive = 'נא לבחור תאריך הגעה';
+else if (date < today) bad.arrive = 'התאריך כבר עבר. נא לבחור תאריך אחר';
+else if (day.getDay() === 6) bad.arrive = 'אין קבלת אורחים בשבת. נא לבחור יום אחר';
+const first = ['fullname', 'phone', 'arrive'].find((k) => bad[k]);
+if (first) { this.setState({ formErr: bad }); form.elements[first].focus(); return; }
+const cut = tel.length === 10 ? 3 : 2;
+this.setState({ formErr: {}, formDone: { name: name, phone: tel.slice(0, cut) + '-' + tel.slice(cut), date: day.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) } });
+setTimeout(() => { const p = document.querySelector('.form-done'); if (p) p.focus(); }, 60);
+},
+resetForm: () => { this.setState({ formDone: null, formErr: {} }); setTimeout(() => { const i = document.querySelector('#contact input'); if (i) i.focus(); }, 60); },
 tracCls,
 swingClass: (s.push || 0) === 0 ? '' : ((s.push % 2) ? 'swing-a' : 'swing-b'),
 swingKey: 'sw' + (s.push || 0),
