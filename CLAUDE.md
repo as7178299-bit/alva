@@ -11,6 +11,7 @@
 3. Commit and push to a working branch, never straight to `main`. The user's internet filter
    blocks new links, so do not rely on Cloudflare preview links. Run `python3 tools/preview.py` and send the
    user, in the chat, the `preview/*.html` file of each changed site plus desktop and phone screenshots.
+   Tell the user to download the HTML file and open it in a browser: the app's side pane does not run it properly.
 4. Merge to `main` only after the user explicitly approves. That publishes the live sites: project `alva`
    serves `portfolio/`, project `alva-sales` serves `sales/`. No manual upload.
    Security headers: `tools/assets/_headers`.
